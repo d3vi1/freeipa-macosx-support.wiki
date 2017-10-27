@@ -5,17 +5,17 @@ Rename to FreeIPA-darwin-support. macosx is not really current and the os had mu
 In order to create the ODConfigTemplate, we need the following information from IPA:
 * Kerberos realms: api.env.realm seems to do the job. What if there are multiple realms? Is it an Array?
 * IPA Domain: api.env.domain
-* IPA LDAP Servers: ?!?
-* IPA LDAP read-write replicas: ?!?
-* IPA LDAP read-only replicas: ?!?
+* IPA LDAP Servers and their IP addresses: ?!?
+* IPA LDAP read-write replicas and their IP addresses: ?!?
+* IPA LDAP read-only replicas and their IP addresses: ?!?
 * IPA LDAP Base DN: api.env.basedn
-* IPA KADM Servers: ?!?
-* IPA KDC Servers: ?!?
+* IPA KADM Servers and their IP addresses: ?!?
+* IPA KDC Servers and their IP addresses: ?!?
 * Container for User Accounts: api.env.container_user
 * Container for User Groups: api.env.container_group
 * Container for Computer Accounts: api.env.container_hosts
 * Container for Computer Groups: api.env.container_hostgroup
-* Container for CA: ?!?
+* Container for CA (cn=CACert, cn=ipa, cn=etc) : ?!?
 * Container for macOS Config: we will export an api.env.container_darwinODConfig (or something similar)
 * Container for the Automount Map: ?!?
 * Container for the Automount: ?!?
@@ -25,3 +25,6 @@ In order to create the ODConfigTemplate, we need the following information from 
 # Tasks that require some IPA expertise
 * We also need to register in order watch for modifications to these properties and regenerate the ODConfigTemplate when something changes (new server, hostname changed, container change, etc.).
 * We further need to depend on the activation of the Samba specific LDAP entries provided by IPA.
+# Tasks that take us out of IPA
+* Connect to Avahi in order to announce the LDAP servers on mDNS. Pyzeroconf seems to be adequate and it seems to support both Avahi and mDNSResponder. This is needed for the discovery of the IPA Server. It should be packaged separately as an plugin, but we should depend on it.
+* Generate Property Lists from the ODConfig dictionaries. There is a ([plistlib](https://docs.python.org/3/library/plistlib.html)) that can help us out, but because we only need to encode and not decode, and because extra dependencies are frowned upon, we might get away by implementing our own minimal plist encoder. We also need to base64-encode those but I assume that it's already covered by the standard Py libs.
