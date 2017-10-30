@@ -3,25 +3,25 @@ Welcome to the freeipa-macosx-support wiki!
 Rename to FreeIPA-darwin-support. macosx is not really current and the os had multiple names in the past years: NeXTStep, OpenStep, Rhapsody, Mac OS X Server, Mac OS X, OS X, macOS, iOS, tvOS, watchOS, etc. The only common denominator since the initial commercial release has been Darwin. Not to mention that it's the actual name for the Operating System and the commercial names listed above apply to Darwin distributions made by Apple and it's predecessors.
 # Needed Items
 In order to create the ODConfigTemplate, we need the following information from IPA:
-* Kerberos realms: api.env.realm seems to do the job. What if there are multiple realms? Is it an Array?
-* IPA Domain: api.env.domain
-* IPA LDAP Servers and their IP addresses: ?!?
-* IPA LDAP read-write replicas and their IP addresses: ?!?
-* IPA LDAP read-only replicas and their IP addresses: ?!?
-* IPA LDAP Base DN: api.env.basedn
-* IPA KADM Servers and their IP addresses: ?!?
-* IPA KDC Servers and their IP addresses: ?!?
-* Container for User Accounts: api.env.container_user
-* Container for User Groups: api.env.container_group
-* Container for Computer Accounts: api.env.container_hosts
-* Container for Computer Groups: api.env.container_hostgroup
+* Kerberos realms: `api.env.realm`, but also `ldapsearch "(cn=*)" -Y GSSAPI -s base -b DN[api.env.container_realm_domains,,api.env.basedn] associatedDomain`
+* IPA Domain: `api.env.domain`
+* IPA LDAP Servers and their IP addresses: `ldapsearch "(cn=*)" cn -s one -b [api.env.container_masters,api.env.basedn] -Y GSSAPI`
+* IPA LDAP read-write replicas and their IP addresses: `ldapsearch "(cn=*)" cn -s base -b [api.env.container_masters,api.env.basedn] -Y GSSAPI`
+* IPA LDAP read-only replicas and their IP addresses: `ldapsearch "(cn=*)" cn -s base -b [api.env.container_masters,api.env.basedn] -Y GSSAPI`
+* IPA LDAP Base DN: `api.env.basedn`
+* IPA KADM Servers and their IP addresses: `ldapsearch "(&(cn=KPASSWD)(ipaConfigString=enabledService))" -s one -b [api.env.container_masters,api.env.basedn] -Y GSSAPI`
+* IPA KDC Servers and their IP addresses: `ldapsearch "(&(cn=KDC)(ipaConfigString=enabledService))" -s one -b [api.env.container_masters,api.env.basedn] -Y GSSAPI`
+* Container for User Accounts: `DN[api.env.container_user, api.env.basedn]`
+* Container for User Groups: `DN[api.env.container_group, api.env.basedn]`
+* Container for Computer Accounts: `DN[api.env.container_host, api.env.basedn]`
+* Container for Computer Groups: `DN[api.env.container_hostgroup, api.env.basedn]`
 * Container for CA (cn=CACert, cn=ipa, cn=etc) : ?!?
 * Container for macOS Config: we will export an api.env.container_darwinODConfig (or something similar)
-* Container for the Automount Map: ?!?
-* Container for the Automount: ?!?
+* Container for the Automount Map: `api.env.container_automount`
+* Container for the Automount: `api.env.container_automount`
 * Container for Machines (I don't exactly know what this is): ?!?
-* ObjectClasses for User Accounts
-* ObjectClasses for Groups
+* ObjectClasses for User Accounts: ?!?
+* ObjectClasses for Groups: ?!?
 # Tasks that require some IPA/IPA API expertise
 * We need to register in order watch for modifications to the above properties. We need this because we have to regenerate the ODConfigTemplate when something changes (new server, hostname changed, container DN change, etc.).
 * We further need to depend on the activation of the Samba specific LDAP entries provided by IPA. So, when this plugin gets activated, the Samba entries get automatically enabled.
