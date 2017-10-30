@@ -33,3 +33,4 @@ I seem to remember when I did my setup that I had troubles with SSL because the 
 # Requirements from IPA. We somehow need to verify that we are compliant here
 * Anonymous & unencrypted binds to the DN(api.env.container_darwinODConfig,api.env.basedn) of the LDAP server in order to get the templates initially. If this presents an issue, we can create a new DN that hosts solely the ODConfig and the CA Certificate which directs the client to another DN over SSL, but this is not as elegant as it could be.
 * Activation of the PLAIN SASL authentication method over SSL.
+* The CRL URL or the OCSP responder should be up and running. If you're using the internal CA, that means that the dogtag VA should be started. If you're using an external CA, you should have access to it.
